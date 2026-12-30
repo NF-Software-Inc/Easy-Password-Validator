@@ -25,17 +25,6 @@ The default implementation will check for the following:
 
 These checks will result in a pass or fail value being returned based on the provided password requirements. The score is not altered by the requirements.
 
-## Breaking Changes V1.2
-
-**Notice!**
-
-When upgrading to version 1.2 or higher please check that the following are ready for the upgrade. Most likely you will be fine, but there are some specific cases that could cause problems.
-
-* `IPasswordRequirements` has new properties, if you are using a custom implementation you will need to add these
-* Setting `IPasswordRequirements.MaxNeighboringCharacter` to 0 no longer disables the `TestPattern` test; set `IPasswordRequirements.UsePattern` to false for this
-* Setting `IPasswordRequirements.MaxRepeatSameCharacter` to 0 no longer disables the `TestRepeat` test; set `IPasswordRequirements.UseRepeat` to false for this
-* Setting `IPasswordRequirements.MinEntropy` to 0 no longer disables the `TestEntropy` test and is considered invalid
-
 ## Getting Started
 
 These instuctions can be used to acquire and implement the library.
@@ -278,10 +267,6 @@ If you do add support for a language that is not bundled here, please let me kno
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Acknowledgments
-
-Parts of this library have been inspired by:
-* [zxcvbn](https://github.com/dropbox/zxcvbn)
-* [The Password Meter](http://www.passwordmeter.com)
 
 Thank you to:
 * Daniel Miessler for the [SecLists](https://github.com/danielmiessler/SecLists) project
