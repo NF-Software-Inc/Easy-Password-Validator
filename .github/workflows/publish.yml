@@ -76,6 +76,7 @@ jobs:
     if: ${{ contains(needs.prepare.outputs.Targets, 'All') || contains(needs.prepare.outputs.Targets, 'NuGet') }}
     permissions:
       contents: write
+      id-token: write
     uses: ./.github/workflows/publish-nuget.yml
     with:
       build: ${{ needs.prepare.outputs.Build }}

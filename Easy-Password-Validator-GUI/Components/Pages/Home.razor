@@ -11,7 +11,7 @@
 	        <Panel Title="Password Requirements">
                 <div class="field is-grouped">
                     <div class="control is-expanded has-icons-left">
-                        <Label For="() => Settings.MinLength" TooltipMode="TooltipRight" />
+                        <easy_blazor_bulma.Label For="() => Settings.MinLength" TooltipMode="TooltipRight" />
                         <InputNumber class="input" min="1" @bind-Value=Settings.MinLength @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">numbers</span>
                         <div class="help is-danger">
@@ -19,7 +19,7 @@
                         </div>
                     </div>
                     <div class="control is-expanded has-icons-left">
-                        <Label For="() => Settings.MinUniqueCharacters" TooltipMode="TooltipRight" />
+                        <easy_blazor_bulma.Label For="() => Settings.MinUniqueCharacters" TooltipMode="TooltipRight" />
                         <InputNumber class="input" min="1" @bind-Value=Settings.MinUniqueCharacters @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">numbers</span>
                         <div class="help is-danger">
@@ -29,7 +29,7 @@
                 </div>
                 <div class="field is-grouped">
                     <div class="control is-expanded has-icons-left">
-                        <Label For="() => Settings.MaxRepeatSameCharacter" TooltipMode="TooltipRight" />
+                        <easy_blazor_bulma.Label For="() => Settings.MaxRepeatSameCharacter" TooltipMode="TooltipRight" />
                         <InputNumber class="input" min="1" @bind-Value=Settings.MaxRepeatSameCharacter @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">numbers</span>
                         <div class="help is-danger">
@@ -37,7 +37,7 @@
                         </div>
                     </div>
                     <div class="control is-expanded has-icons-left">
-                        <Label For="() => Settings.MaxNeighboringCharacter" TooltipMode="TooltipRight" />
+                        <easy_blazor_bulma.Label For="() => Settings.MaxNeighboringCharacter" TooltipMode="TooltipRight" />
                         <InputNumber class="input" min="1" @bind-Value=Settings.MaxNeighboringCharacter @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">numbers</span>
                         <div class="help is-danger">
@@ -58,7 +58,7 @@
             <Panel Title="Score Modifiers">
                 <div class="field is-grouped">
                     <div class="control is-expanded has-icons-left">
-                        <Label For="() => Settings.MinScore" TooltipMode="TooltipRight" />
+                        <easy_blazor_bulma.Label For="() => Settings.MinScore" TooltipMode="TooltipRight" />
                         <InputNumber class="input" min="1" @bind-Value=Settings.MinScore @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">numbers</span>
                         <div class="help is-danger">
@@ -66,7 +66,7 @@
                         </div>
                     </div>
                     <div class="control is-expanded has-icons-left">
-                        <Label For="() => Settings.MinEntropy" TooltipMode="TooltipRight" />
+                        <easy_blazor_bulma.Label For="() => Settings.MinEntropy" TooltipMode="TooltipRight" />
                         <InputNumber class="input" min="0" @bind-Value=Settings.MinEntropy @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">numbers</span>
                         <div class="help is-danger">
@@ -75,7 +75,7 @@
                     </div>
                 </div>
                 <div class="field">
-                    <Label For="() => Settings.KeyboardStyle" TooltipMode="TooltipRight" />
+                    <easy_blazor_bulma.Label For="() => Settings.KeyboardStyle" TooltipMode="TooltipRight" />
                     <div class="control has-icons-left is-expanded">
                         <InputSelectObject class="is-fullwidth" @bind-Value="Settings.KeyboardStyle" DisplayValue="x => x.ToString()" Items="Enum.GetValues<PatternMapTypes>().ToList()" @bind-Value:after='ValidatePassword' />
                         <span class="material-icons icon is-left">list</span>
