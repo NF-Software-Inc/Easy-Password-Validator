@@ -31,11 +31,11 @@ jobs:
       run:
         shell: pwsh
     steps:
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@v7.0.1
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4.3.1
+      uses: actions/setup-dotnet@v6.1.0
       with:
-        dotnet-version: 10.0.x
+        dotnet-version: 11.0.x
     - name: Install MAUI
       run: dotnet workload install maui
       working-directory: .\Easy-Password-Validator-GUI
@@ -63,18 +63,18 @@ jobs:
         $xml.Package.Properties.PublisherDisplayName = $certificate.Subject -replace "(CN=)(.*?),.*", '$2'
         $xml.Save('${{ github.workspace }}\Easy-Password-Validator-GUI\Platforms\Windows\Package.appxmanifest')
     - name: Publish
-      run: dotnet publish -c Release -r win-${{ inputs.architecture }} -f net10.0-windows10.0.19041.0 ${{ env.BUILD_ARGUMENTS }}
+      run: dotnet publish -c Release -r win-${{ inputs.architecture }} -f net11.0-windows10.0.19041.0 ${{ env.BUILD_ARGUMENTS }}
       working-directory: .\Easy-Password-Validator-GUI
     - name: Sign Package
       run: |
-        dotnet tool install --global --version 6.0.1 AzureSignTool
+        dotnet tool install --global --version 8.0.0 AzureSignTool
         AzureSignTool.exe sign -fd sha256 -td sha256 -tr http://timestamp.sectigo.com -kvu ${{ vars.AZURE_KEY_VAULT }} -kvt ${{ secrets.AZURE_TENANT_ID }} -kvi ${{ secrets.AZURE_CLIENT_ID }} -kvs "${{ secrets.AZURE_CLIENT_SECRET }}" -kvc ${{ vars.AZURE_CODE_SIGN_CERTIFICATE }} -ac ${{ env.TempDirectory }}\intermediate-1.cer -ac ${{ env.TempDirectory }}\intermediate-2.cer ${{ env.PUBLISH_DIRECTORY }}\Easy-Password-Validator-GUI_${{ inputs.version }}.0_${{ inputs.architecture }}.msix
         Copy-Item '${{ env.TempDirectory }}\public.cer' -Destination '${{ env.PUBLISH_DIRECTORY }}\Easy-Password-Validator-GUI_${{ inputs.version }}.0_${{ inputs.architecture }}.cer'
     - name: Add to Release
       run: gh release upload ${{ inputs.version }} ${{ env.PUBLISH_DIRECTORY }}\Easy-Password-Validator-GUI_${{ inputs.version }}.0_${{ inputs.architecture }}.msix
       env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    - uses: actions/upload-artifact@v4.6.2
+    - uses: actions/upload-artifact@v7.0.2
       with:
         name: Easy-Password-Validator-GUI-windows-${{ inputs.architecture }}
         if-no-files-found: error

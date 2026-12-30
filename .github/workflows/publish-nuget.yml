@@ -19,6 +19,7 @@ env:
   DOTNET_NOLOGO: true
   GitHubUsername: NF-Software-Inc
   PackageName: ${{ github.workspace }}\Temp-NuGet\Easy.Password.Validator.${{ inputs.version }}.nupkg
+  SymbolPackageName: ${{ github.workspace }}\Temp-NuGet\Easy.Password.Validator.${{ inputs.version }}.snupkg
   PublishVersion: ${{ inputs.version }}.${{ inputs.build }}
   TempDirectory: ${{ github.workspace }}/Temp-NuGet
 
@@ -29,13 +30,13 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@v7.0.1
       with:
         submodules: true
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4.3.1
+      uses: actions/setup-dotnet@v6.1.0
       with:
-        dotnet-version: 8.0.x
+        dotnet-version: 10.0.x
     - name: Install Dependencies
       run: dotnet restore
       working-directory: ./Easy-Password-Validator
@@ -43,14 +44,14 @@ jobs:
     - name: Build & Pack
       run: |
         dotnet build --configuration Release
-        dotnet pack --configuration Release --output ${{ env.TempDirectory }} /p:AssemblyVersion=${{ env.PublishVersion }} /p:Version=${{ inputs.version }} /p:FileVersion=${{ env.PublishVersion }}
+        dotnet pack --configuration Release --output ${{ env.TempDirectory }} /p:Version=${{ inputs.version }} /p:FileVersion=${{ env.PublishVersion }}
       working-directory: ./Easy-Password-Validator
-    - uses: actions/upload-artifact@v4.6.2
+    - uses: actions/upload-artifact@v7.0.2
       with:
         name: NuGet-Unsigned
         if-no-files-found: error
         retention-days: 2
-        path: ${{ env.TempDirectory }}/*.nupkg
+        path: ${{ env.TempDirectory }}/*.*nupkg
   deploy:
     name: Deploy To NuGet & GitHub
     runs-on: windows-2022
@@ -58,19 +59,20 @@ jobs:
     if: ${{ inputs.deploy }}
     permissions:
       contents: write
+      id-token: write
     defaults:
       run:
         shell: pwsh
     steps:
       - run: New-Item -Type Directory -Path ${{ env.TempDirectory }}
-      - uses: actions/download-artifact@v4.2.1
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: NuGet-Unsigned
           path: ${{ env.TempDirectory }}
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4.3.1
+        uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
       - name: Install Intermediate Certificates
         run: |
           New-Item -Type File -Path ${{ env.TempDirectory }}\intermediate-1.cer -Value "${{ vars.GLOBALSIGN_INTERMEDIATE_1 }}"
@@ -81,11 +83,21 @@ jobs:
         run: |
           dotnet tool install --global --version 3.2.3 NuGetKeyVaultSignTool
           NuGetKeyVaultSignTool sign ${{ env.PackageName }} --file-digest sha256 --timestamp-rfc3161 http://timestamp.sectigo.com --timestamp-digest sha256 --azure-key-vault-url ${{ vars.AZURE_KEY_VAULT }} --azure-key-vault-tenant-id ${{ secrets.AZURE_TENANT_ID }} --azure-key-vault-client-id ${{ secrets.AZURE_CLIENT_ID }} --azure-key-vault-client-secret "${{ secrets.AZURE_CLIENT_SECRET }}" --azure-key-vault-certificate ${{ vars.AZURE_CODE_SIGN_CERTIFICATE }}
+          NuGetKeyVaultSignTool sign ${{ env.SymbolPackageName }} --file-digest sha256 --timestamp-rfc3161 http://timestamp.sectigo.com --timestamp-digest sha256 --azure-key-vault-url ${{ vars.AZURE_KEY_VAULT }} --azure-key-vault-tenant-id ${{ secrets.AZURE_TENANT_ID }} --azure-key-vault-client-id ${{ secrets.AZURE_CLIENT_ID }} --azure-key-vault-client-secret "${{ secrets.AZURE_CLIENT_SECRET }}" --azure-key-vault-certificate ${{ vars.AZURE_CODE_SIGN_CERTIFICATE }}
       - name: Verify Signed Package
-        run: NuGetKeyVaultSignTool verify ${{ env.PackageName }}
+        run: |
+          NuGetKeyVaultSignTool verify ${{ env.PackageName }}
+          NuGetKeyVaultSignTool verify ${{ env.SymbolPackageName }}
       - name: Add to Release
-        run: gh release upload ${{ inputs.version }} ${{ env.PackageName }} --repo NF-Software-Inc/Easy-Password-Validator
+        run: |
+          gh release upload ${{ inputs.version }} ${{ env.PackageName }} --repo NF-Software-Inc/Easy-Password-Validator
+          gh release upload ${{ inputs.version }} ${{ env.SymbolPackageName }} --repo NF-Software-Inc/Easy-Password-Validator
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: NuGet Login
+        uses: NuGet/login@v1.2.0
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
       - name: Deploy NuGet package
-        run: dotnet nuget push ${{ env.PackageName }} --api-key "${{ secrets.NUGET_APIKEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push ${{ env.PackageName }} --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
